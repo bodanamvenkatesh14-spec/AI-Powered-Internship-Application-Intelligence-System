@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Track Application #{{ application.id }}{% endblock %}
+
+{% block content %}
+<div class="track-page">
+    <div class="track-container">
+        <div class="track-header">
+            <h1>Application Status</h1>
+            <p>Application ID: <strong>#{{ application.id }}</strong></p>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="status-hero status-{{ application.status | lower | replace(' ', '-') }}">
+            <div class="status-icon">
+                {% if application.status == 'Shortlisted' %}🎉
+                {% elif application.status == 'Selected' %}🌟
+                {% elif application.status == 'Rejected' %}❌
+                {% elif application.status == 'Incomplete' %}⚠️
+                {% elif application.status == 'Duplicate' %}🔄
+                {% elif application.status == 'Interview Scheduled' %}📅
+                {% else %}📋{% endif %}
+            </div>
+            <h2>{{ application.status }}</h2>
+            <p>Submitted on {{ application.submitted_at.strftime('%d %B %Y at %I:%M %p') }}</p>
+        </div>
+
+        <!-- Applicant Info -->
+        <div class="info-cards">
+            <div class="info-card">
+                <h3>👤 Applicant Details</h3>
+                <div class="info-grid">
+                    <div><label>Name</label><span>{{ application.full_name }}</span></div>
+                    <div><label>Email</label><span>{{ application.email }}</span></div>
+                    <div><label>Phone</label><span>{{ application.phone }}</span></div>
+                    <div><label>College</label><span>{{ application.college }}</span></div>
+                    <div><label>Department</label><span>{{ application.department or '—' }}</span></div>
+                    <div><label>CGPA</label><span>{{ application.cgpa or '—' }}</span></div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>🎯 Application Details</h3>
+                <div class="info-grid">
+                    <div><label>Preferred Role</label><span>{{ application.preferred_role }}</span></div>
+                    <div><label>Availability</label><span>{{ application.availability_weeks }} weeks</span></div>
+                    <div><label>Experience</label><span>{{ application.experience_months }} months</span></div>
+                    <div><label>Projects</label><span>{{ application.projects_count }}</span></div>
+                </div>
+                <div class="skills-display">
+                    <label>Skills</label>
+                    <div class="skills-tags">
+                        {% for skill in application.get_skills_list() %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>📊 Evaluation Scores</h3>
+                <div class="score-meters">
+                    <div class="score-meter">
+                        <label>Completeness</label>
+                        <div class="meter-bar">
+                            <div class="meter-fill" style="width: {{ application.completeness_score }}%"></div>
+                        </div>
+                        <span>{{ application.completeness_score }}%</span>
+                    </div>
+                    <div class="score-meter">
+                        <label>Rule Score</label>
+                        <div class="meter-bar">
+                            <div class="meter-fill" style="width: {{ application.rule_score }}%"></div>
+                        </div>
+                        <span>{{ application.rule_score }}/100</span>
+                    </div>
+                    <div class="score-meter">
+                        <label>Skill Match</label>
+                        <div class="meter-bar">
+                            <div class="meter-fill" style="width: {{ application.skill_match_pct }}%"></div>
+                        </div>
+                        <span>{{ application.skill_match_pct }}%</span>
+                    </div>
+                    {% if application.ml_prediction != -1 %}
+                    <div class="score-meter">
+                        <label>ML Prediction</label>
+                        <span class="ml-badge {{ 'ml-yes' if application.ml_prediction == 1 else 'ml-no' }}">
+                            {{ '✅ Positive' if application.ml_prediction == 1 else '❌ Negative' }}
+                            ({{ (application.ml_confidence * 100) | round(1) }}% confidence)
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Timeline -->
+        <div class="timeline-card">
+            <h3>📋 Application Timeline</h3>
+            <div class="timeline">
+                {% for log in logs %}
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <strong>{{ log.new_status }}</strong>
+                            <span class="timeline-by">by {{ log.changed_by }}</span>
+                        </div>
+                        <p class="timeline-time">{{ log.changed_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+                        {% if log.notes %}<p class="timeline-notes">{{ log.notes }}</p>{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="track-actions">
+            <a href="{{ url_for('application.apply_form') }}" class="btn btn-outline">← Apply Again</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

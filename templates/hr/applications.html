@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Applications{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="dashboard-header">
+        <h1>📋 All Applications</h1>
+        <div class="header-actions">
+            <a href="{{ url_for('hr.dashboard') }}" class="btn btn-outline">← Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-card">
+        <form method="GET" action="{{ url_for('hr.applications') }}" class="filter-form">
+            <div class="filter-group">
+                <input type="text" name="search" value="{{ search }}" placeholder="🔍 Search name, email, college..."
+                    class="filter-input" />
+            </div>
+            <div class="filter-group">
+                <select name="status" class="filter-select">
+                    <option value="">All Statuses</option>
+                    {% for s in statuses %}
+                    <option value="{{ s }}" {{ 'selected' if current_status==s }}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="role" class="filter-select">
+                    <option value="">All Roles</option>
+                    {% for r in roles %}
+                    <option value="{{ r.role_name }}" {{ 'selected' if current_role==r.role_name }}>{{ r.role_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ url_for('hr.applications') }}" class="btn btn-outline">Clear</a>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>College</th>
+                        <th>CGPA</th>
+                        <th>Score</th>
+                        <th>Skill%</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td><strong>#{{ app.id }}</strong></td>
+                        <td>{{ app.full_name }}</td>
+                        <td><small>{{ app.email }}</small></td>
+                        <td>{{ app.preferred_role }}</td>
+                        <td><small>{{ app.college[:20] }}{% if app.college|length > 20 %}…{% endif %}</small></td>
+                        <td>{{ app.cgpa or '—' }}</td>
+                        <td>
+                            <span
+                                class="score-pill score-{{ 'high' if app.rule_score >= 70 else 'mid' if app.rule_score >= 50 else 'low' }}">
+                                {{ app.rule_score | round(1) }}
+                            </span>
+                        </td>
+                        <td>{{ app.skill_match_pct | round(0) | int }}%</td>
+                        <td><span class="status-badge status-{{ app.status | lower | replace(' ', '-') }}">{{ app.status
+                                }}</span></td>
+                        <td><small>{{ app.submitted_at.strftime('%d %b %Y') }}</small></td>
+                        <td><a href="{{ url_for('hr.application_detail', app_id=app.id) }}"
+                                class="btn btn-sm btn-outline">View</a></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="11" class="empty-row">No applications found matching your filters.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <div class="pagination">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('hr.applications', page=pagination.prev_num, status=current_status, role=current_role, search=search) }}"
+                class="page-btn">← Prev</a>
+            {% endif %}
+            {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+            <a href="{{ url_for('hr.applications', page=p, status=current_status, role=current_role, search=search) }}"
+                class="page-btn {{ 'active' if p == pagination.page }}">{{ p }}</a>
+            {% else %}
+            <span class="page-ellipsis">…</span>
+            {% endif %}
+            {% endfor %}
+            {% if pagination.has_next %}
+            <a href="{{ url_for('hr.applications', page=pagination.next_num, status=current_status, role=current_role, search=search) }}"
+                class="page-btn">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% block title %}Apply for Internship{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="hero-content">
+        <div class="hero-badge">🚀 Now Accepting Applications</div>
+        <h1>Apply for an Internship</h1>
+        <p>Join our team and kickstart your career. Our AI-powered system ensures fair, transparent evaluation.</p>
+    </div>
+</div>
+
+<div class="form-wrapper">
+    <form id="applicationForm" action="{{ url_for('application.submit_application') }}" method="POST"
+        enctype="multipart/form-data" novalidate>
+
+        <!-- Progress Bar -->
+        <div class="form-progress">
+            <div class="progress-step active" data-step="1">
+                <div class="step-circle">1</div>
+                <span>Personal Info</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step" data-step="2">
+                <div class="step-circle">2</div>
+                <span>Academic</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step" data-step="3">
+                <div class="step-circle">3</div>
+                <span>Skills & Role</span>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step" data-step="4">
+                <div class="step-circle">4</div>
+                <span>Documents</span>
+            </div>
+        </div>
+
+        <!-- Step 1: Personal Info -->
+        <div class="form-step active" id="step-1">
+            <div class="form-card">
+                <h2 class="form-section-title">👤 Personal Information</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="full_name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="full_name" name="full_name" placeholder="e.g. Rahul Sharma" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" placeholder="rahul@example.com" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number <span class="required">*</span></label>
+                        <input type="tel" id="phone" name="phone" placeholder="+91 9876543210" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="linkedin_url">LinkedIn Profile</label>
+                        <input type="url" id="linkedin_url" name="linkedin_url"
+                            placeholder="https://linkedin.com/in/yourprofile" />
+                    </div>
+                    <div class="form-group">
+                        <label for="github_url">GitHub Profile</label>
+                        <input type="url" id="github_url" name="github_url"
+                            placeholder="https://github.com/yourusername" />
+                    </div>
+                </div>
+                <div class="step-nav">
+                    <div></div>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(1)">Next: Academic Info →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Academic Info -->
+        <div class="form-step" id="step-2">
+            <div class="form-card">
+                <h2 class="form-section-title">🎓 Academic Information</h2>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="college">College / University <span class="required">*</span></label>
+                        <input type="text" id="college" name="college" placeholder="e.g. IIT Bombay" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Department / Branch</label>
+                        <input type="text" id="department" name="department" placeholder="e.g. Computer Science" />
+                    </div>
+                    <div class="form-group">
+                        <label for="graduation_year">Graduation Year</label>
+                        <select id="graduation_year" name="graduation_year">
+                            <option value="">Select Year</option>
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cgpa">CGPA / Percentage <span class="required">*</span></label>
+                        <input type="number" id="cgpa" name="cgpa" step="0.01" min="0" max="10" placeholder="e.g. 8.5"
+                            required />
+                        <small>Enter CGPA out of 10 (or percentage / 10)</small>
+                    </div>
+                </div>
+                <div class="step-nav">
+                    <button type="button" class="btn btn-outline" onclick="prevStep(2)">← Back</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next: Skills & Role →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Skills & Role -->
+        <div class="form-step" id="step-3">
+            <div class="form-card">
+                <h2 class="form-section-title">⚡ Skills & Role Preference</h2>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="preferred_role">Preferred Role <span class="required">*</span></label>
+                        <select id="preferred_role" name="preferred_role" required>
+                            <option value="">Select a Role</option>
+                            {% for role in roles %}
+                            <option value="{{ role.role_name }}">{{ role.role_name }} ({{ role.openings }} openings)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="skills">Skills <span class="required">*</span></label>
+                        <input type="text" id="skills" name="skills"
+                            placeholder="Python, Machine Learning, SQL, Git, Django" required />
+                        <small>Comma-separated list of your skills</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="experience_months">Work Experience (months)</label>
+                        <input type="number" id="experience_months" name="experience_months" min="0" max="60"
+                            placeholder="0" value="0" />
+                    </div>
+                    <div class="form-group">
+                        <label for="projects_count">Number of Projects</label>
+                        <input type="number" id="projects_count" name="projects_count" min="0" max="50" placeholder="0"
+                            value="0" />
+                    </div>
+                    <div class="form-group">
+                        <label for="availability_weeks">Available for (weeks) <span class="required">*</span></label>
+                        <select id="availability_weeks" name="availability_weeks" required>
+                            <option value="4">4 weeks (1 month)</option>
+                            <option value="8" selected>8 weeks (2 months)</option>
+                            <option value="12">12 weeks (3 months)</option>
+                            <option value="16">16 weeks (4 months)</option>
+                            <option value="24">24 weeks (6 months)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="step-nav">
+                    <button type="button" class="btn btn-outline" onclick="prevStep(3)">← Back</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(3)">Next: Documents →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Documents -->
+        <div class="form-step" id="step-4">
+            <div class="form-card">
+                <h2 class="form-section-title">📄 Documents & Cover Letter</h2>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="resume">Upload Resume (PDF/DOC/DOCX)</label>
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" class="file-input" />
+                            <div class="file-upload-content">
+                                <span class="file-icon">📎</span>
+                                <p>Drag & drop your resume here or <strong>click to browse</strong></p>
+                                <small>Max 5MB · PDF, DOC, DOCX</small>
+                            </div>
+                            <div class="file-selected" id="fileSelected" style="display:none;">
+                                <span class="file-icon">✅</span>
+                                <p id="fileName"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="cover_letter">Cover Letter</label>
+                        <textarea id="cover_letter" name="cover_letter" rows="6"
+                            placeholder="Tell us why you're interested in this internship and what makes you a great candidate..."></textarea>
+                        <small id="coverLetterCount">0 / 1000 characters</small>
+                    </div>
+                </div>
+
+                <!-- Score Preview -->
+                <div class="score-preview" id="scorePreview">
+                    <h3>📊 Application Completeness</h3>
+                    <div class="score-bar-container">
+                        <div class="score-bar" id="scoreBar" style="width: 0%"></div>
+                    </div>
+                    <p id="scoreText">Fill in all fields to maximize your score</p>
+                </div>
+
+                <div class="step-nav">
+                    <button type="button" class="btn btn-outline" onclick="prevStep(4)">← Back</button>
+                    <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                        <span>🚀 Submit Application</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<!-- Role Info Cards -->
+<div class="roles-section">
+    <div class="section-container">
+        <h2 class="section-title">Open Positions</h2>
+        <div class="roles-grid">
+            {% for role in roles %}
+            <div class="role-card">
+                <div class="role-header">
+                    <h3>{{ role.role_name }}</h3>
+                    <span class="openings-badge">{{ role.openings }} openings</span>
+                </div>
+                <p class="role-desc">{{ role.description or 'Exciting internship opportunity.' }}</p>
+                <div class="role-meta">
+                    <span class="meta-item">📚 Min CGPA: {{ role.min_cgpa }}</span>
+                    <span class="meta-item">🎯 Min Score: {{ role.min_score }}/100</span>
+                </div>
+                <div class="role-skills">
+                    {% for skill in role.required_skills.split(',') %}
+                    <span class="skill-tag">{{ skill.strip() }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Multi-step form
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    function showStep(step) {
+        document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.progress-step').forEach((s, i) => {
+            s.classList.toggle('active', i + 1 <= step);
+            s.classList.toggle('completed', i + 1 < step);
+        });
+        document.getElementById(`step-${step}`).classList.add('active');
+        currentStep = step;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextStep(step) {
+        if (validateStep(step)) showStep(step + 1);
+    }
+
+    function prevStep(step) {
+        showStep(step - 1);
+    }
+
+    function validateStep(step) {
+        const stepEl = document.getElementById(`step-${step}`);
+        const required = stepEl.querySelectorAll('[required]');
+        let valid = true;
+        required.forEach(field => {
+            field.classList.remove('error');
+            if (!field.value.trim()) {
+                field.classList.add('error');
+                field.focus();
+                valid = false;
+            }
+        });
+        if (!valid) {
+            showToast('Please fill in all required fields.', 'error');
+        }
+        return valid;
+    }
+
+    // File upload
+    const fileInput = document.getElementById('resume');
+    const fileArea = document.getElementById('fileUploadArea');
+    const fileSelected = document.getElementById('fileSelected');
+    const fileName = document.getElementById('fileName');
+
+    fileInput.addEventListener('change', function () {
+        if (this.files[0]) {
+            fileName.textContent = this.files[0].name;
+            fileArea.querySelector('.file-upload-content').style.display = 'none';
+            fileSelected.style.display = 'flex';
+            updateScore();
+        }
+    });
+
+    fileArea.addEventListener('dragover', e => { e.preventDefault(); fileArea.classList.add('drag-over'); });
+    fileArea.addEventListener('dragleave', () => fileArea.classList.remove('drag-over'));
+    fileArea.addEventListener('drop', e => {
+        e.preventDefault();
+        fileArea.classList.remove('drag-over');
+        fileInput.files = e.dataTransfer.files;
+        fileInput.dispatchEvent(new Event('change'));
+    });
+
+    // Cover letter counter
+    const coverLetter = document.getElementById('cover_letter');
+    const coverCount = document.getElementById('coverLetterCount');
+    coverLetter.addEventListener('input', () => {
+        coverCount.textContent = `${coverLetter.value.length} / 1000 characters`;
+        updateScore();
+    });
+
+    // Score preview
+    function updateScore() {
+        const fields = {
+            full_name: 10, email: 10, phone: 10, college: 10,
+            skills: 10, preferred_role: 10, availability_weeks: 5,
+            cgpa: 5, department: 3, linkedin_url: 3, github_url: 4,
+            cover_letter: 5
+        };
+        let score = 0;
+        let total = Object.values(fields).reduce((a, b) => a + b, 0);
+        for (const [id, weight] of Object.entries(fields)) {
+            const el = document.getElementById(id);
+            if (el && el.value.trim()) score += weight;
+        }
+        if (fileInput.files[0]) score += 10;
+        total += 10;
+        const pct = Math.round(score / total * 100);
+        document.getElementById('scoreBar').style.width = pct + '%';
+        document.getElementById('scoreBar').style.background =
+            pct >= 80 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--danger)';
+        document.getElementById('scoreText').textContent =
+            `Completeness: ${pct}% – ${pct >= 80 ? '🟢 Excellent' : pct >= 50 ? '🟡 Good' : '🔴 Needs more info'}`;
+    }
+
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+        el.addEventListener('input', updateScore);
+    });
+
+    // Toast
+    function showToast(msg, type = 'info') {
+        const t = document.createElement('div');
+        t.className = `toast toast-${type}`;
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.classList.add('show'), 10);
+        setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 3000);
+    }
+
+    // Submit button loading
+    document.getElementById('applicationForm').addEventListener('submit', function () {
+        const btn = document.getElementById('submitBtn');
+        btn.innerHTML = '<span class="spinner"></span> Submitting...';
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}

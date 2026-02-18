@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}HR Login{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-brand">
+            <span class="brand-icon-lg">🎓</span>
+            <h1>InternATS</h1>
+            <p>HR Portal – Secure Login</p>
+        </div>
+        <form method="POST" action="{{ url_for('hr.login') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus />
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required />
+                    <button type="button" class="toggle-password" onclick="togglePassword()">👁</button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Login to Dashboard</button>
+        </form>
+        <div class="login-hint">
+            <p>Default credentials:</p>
+            <code>admin / Admin@123</code> &nbsp;|&nbsp; <code>hr / HR@123</code>
+        </div>
+    </div>
+</div>
+<script>
+    function togglePassword() {
+        const p = document.getElementById('password');
+        p.type = p.type === 'password' ? 'text' : 'password';
+    }
+</script>
+{% endblock %}

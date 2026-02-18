@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Application #{{ application.id }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="dashboard-header">
+        <div>
+            <h1>Application #{{ application.id }}</h1>
+            <p>{{ application.full_name }} · {{ application.preferred_role }}</p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ url_for('hr.applications') }}" class="btn btn-outline">← Back</a>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <!-- Left Column -->
+        <div class="detail-left">
+            <!-- Personal Info -->
+            <div class="detail-card">
+                <h3>👤 Personal Information</h3>
+                <div class="detail-rows">
+                    <div class="detail-row"><label>Full Name</label><span>{{ application.full_name }}</span></div>
+                    <div class="detail-row"><label>Email</label><span><a href="mailto:{{ application.email }}">{{
+                                application.email }}</a></span></div>
+                    <div class="detail-row"><label>Phone</label><span>{{ application.phone }}</span></div>
+                    <div class="detail-row"><label>College</label><span>{{ application.college }}</span></div>
+                    <div class="detail-row"><label>Department</label><span>{{ application.department or '—' }}</span>
+                    </div>
+                    <div class="detail-row"><label>Grad Year</label><span>{{ application.graduation_year or '—'
+                            }}</span></div>
+                    <div class="detail-row"><label>CGPA</label><span>{{ application.cgpa or '—' }}</span></div>
+                    {% if application.linkedin_url %}
+                    <div class="detail-row"><label>LinkedIn</label><span><a href="{{ application.linkedin_url }}"
+                                target="_blank">View Profile</a></span></div>
+                    {% endif %}
+                    {% if application.github_url %}
+                    <div class="detail-row"><label>GitHub</label><span><a href="{{ application.github_url }}"
+                                target="_blank">View Profile</a></span></div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Application Details -->
+            <div class="detail-card">
+                <h3>🎯 Application Details</h3>
+                <div class="detail-rows">
+                    <div class="detail-row"><label>Role</label><span>{{ application.preferred_role }}</span></div>
+                    <div class="detail-row"><label>Experience</label><span>{{ application.experience_months }}
+                            months</span></div>
+                    <div class="detail-row"><label>Projects</label><span>{{ application.projects_count }}</span></div>
+                    <div class="detail-row"><label>Availability</label><span>{{ application.availability_weeks }}
+                            weeks</span></div>
+                    {% if application.resume_filename %}
+                    <div class="detail-row"><label>Resume</label><span>📎 {{ application.resume_filename }}</span></div>
+                    {% endif %}
+                </div>
+                <div class="skills-section">
+                    <label>Skills</label>
+                    <div class="skills-tags">
+                        {% for skill in application.get_skills_list() %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% if application.cover_letter %}
+                <div class="cover-letter">
+                    <label>Cover Letter</label>
+                    <p>{{ application.cover_letter }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Duplicate Info -->
+            {% if application.duplicate_type %}
+            <div class="detail-card warning-card">
+                <h3>⚠️ Duplicate Detection</h3>
+                <div class="detail-rows">
+                    <div class="detail-row"><label>Type</label><span class="badge badge-warning">{{
+                            application.duplicate_type }} Duplicate</span></div>
+                    {% if application.duplicate_of_id %}
+                    <div class="detail-row">
+                        <label>Original</label>
+                        <span><a href="{{ url_for('hr.application_detail', app_id=application.duplicate_of_id) }}">#{{
+                                application.duplicate_of_id }}</a></span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column -->
+        <div class="detail-right">
+            <!-- Current Status -->
+            <div class="detail-card status-card">
+                <h3>📊 Current Status</h3>
+                <div class="status-display status-{{ application.status | lower | replace(' ', '-') }}">
+                    {{ application.status }}
+                </div>
+                <div class="score-meters">
+                    <div class="score-meter">
+                        <label>Completeness Score</label>
+                        <div class="meter-bar">
+                            <div class="meter-fill" style="width:{{ application.completeness_score }}%"></div>
+                        </div>
+                        <span>{{ application.completeness_score }}%</span>
+                    </div>
+                    <div class="score-meter">
+                        <label>Rule-Based Score</label>
+                        <div class="meter-bar">
+                            <div class="meter-fill" style="width:{{ application.rule_score }}%"></div>
+                        </div>
+                        <span>{{ application.rule_score | round(1) }}/100</span>
+                    </div>
+                    <div class="score-meter">
+                        <label>Skill Match</label>
+                        <div class="meter-bar">
+                            <div class="meter-fill" style="width:{{ application.skill_match_pct }}%"></div>
+                        </div>
+                        <span>{{ application.skill_match_pct | round(1) }}%</span>
+                    </div>
+                </div>
+                {% if application.ml_prediction != -1 %}
+                <div class="ml-result">
+                    <label>ML Prediction</label>
+                    <span class="ml-badge {{ 'ml-yes' if application.ml_prediction == 1 else 'ml-no' }}">
+                        {{ '✅ Shortlist' if application.ml_prediction == 1 else '❌ Reject' }}
+                        ({{ (application.ml_confidence * 100) | round(1) }}% confidence)
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Update Status -->
+            <div class="detail-card">
+                <h3>✏️ Update Status</h3>
+                <form method="POST" action="{{ url_for('hr.update_status', app_id=application.id) }}">
+                    <div class="form-group">
+                        <label>New Status</label>
+                        <select name="status" class="filter-select" required>
+                            {% for s in statuses %}
+                            <option value="{{ s }}" {{ 'selected' if s==application.status }}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes (optional)</label>
+                        <textarea name="notes" rows="3" placeholder="Add notes about this status change..."></textarea>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label>
+                            <input type="checkbox" name="send_email" checked />
+                            Send email notification to applicant
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Update Status</button>
+                </form>
+            </div>
+
+            <!-- Status Timeline -->
+            <div class="detail-card">
+                <h3>📋 Status History</h3>
+                <div class="timeline">
+                    {% for log in logs %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <strong>{{ log.new_status }}</strong>
+                            <span class="timeline-by">by {{ log.changed_by }}</span>
+                            <p class="timeline-time">{{ log.changed_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+                            {% if log.notes %}<p class="timeline-notes">{{ log.notes }}</p>{% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

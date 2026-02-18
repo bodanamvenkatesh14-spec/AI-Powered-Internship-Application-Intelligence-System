@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Manage Roles{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="dashboard-header">
+        <h1>🎯 Role Criteria Management</h1>
+        <a href="{{ url_for('hr.dashboard') }}" class="btn btn-outline">← Dashboard</a>
+    </div>
+
+    <!-- Add Role Form -->
+    <div class="detail-card">
+        <h3>➕ Add New Role</h3>
+        <form method="POST" action="{{ url_for('hr.add_role') }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Role Name <span class="required">*</span></label>
+                    <input type="text" name="role_name" placeholder="e.g. Python Developer" required />
+                </div>
+                <div class="form-group">
+                    <label>Min CGPA</label>
+                    <input type="number" name="min_cgpa" step="0.1" min="0" max="10" value="7.0" />
+                </div>
+                <div class="form-group">
+                    <label>Min Score (0-100)</label>
+                    <input type="number" name="min_score" min="0" max="100" value="60" />
+                </div>
+                <div class="form-group">
+                    <label>Openings</label>
+                    <input type="number" name="openings" min="1" value="5" />
+                </div>
+                <div class="form-group full-width">
+                    <label>Required Skills (comma-separated) <span class="required">*</span></label>
+                    <input type="text" name="required_skills" placeholder="Python, SQL, Git, Django" required />
+                </div>
+                <div class="form-group full-width">
+                    <label>Description</label>
+                    <textarea name="description" rows="2" placeholder="Brief description of the role..."></textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Role</button>
+        </form>
+    </div>
+
+    <!-- Roles Table -->
+    <div class="table-card">
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Role Name</th>
+                        <th>Required Skills</th>
+                        <th>Min CGPA</th>
+                        <th>Min Score</th>
+                        <th>Openings</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for role in roles %}
+                    <tr class="{{ '' if role.is_active else 'row-inactive' }}">
+                        <td><strong>{{ role.role_name }}</strong></td>
+                        <td>
+                            <div class="skills-tags-sm">
+                                {% for skill in role.required_skills.split(',') %}
+                                <span class="skill-tag-sm">{{ skill.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td>{{ role.min_cgpa }}</td>
+                        <td>{{ role.min_score }}</td>
+                        <td>{{ role.openings }}</td>
+                        <td>
+                            <span class="badge {{ 'badge-success' if role.is_active else 'badge-muted' }}">
+                                {{ 'Active' if role.is_active else 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('hr.toggle_role', role_id=role.id) }}"
+                                style="display:inline;">
+                                <button type="submit"
+                                    class="btn btn-sm {{ 'btn-outline' if role.is_active else 'btn-primary' }}">
+                                    {{ 'Deactivate' if role.is_active else 'Activate' }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
